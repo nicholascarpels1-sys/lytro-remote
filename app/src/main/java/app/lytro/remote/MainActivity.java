@@ -48,9 +48,16 @@ public class MainActivity extends Activity {
     for (Network n : cm.getAllNetworks()) { NetworkCapabilities c = cm.getNetworkCapabilities(n); if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) wifi = n; }
     if (wifi == null) { say("Join the camera's Wi-Fi first."); return; }
     cm.bindProcessToNetwork(wifi);
-    final String h = host.getText().toString().trim(); say("Connecting…");
-    io.post(() -> { try { cam.close(); cam.open(h, 5678, wifi); connected = true; say("Connected · battery " + cam.battery()); keepAlive(); }
-      catch (Exception e) { connected = false; say("Connection failed: " + e.getMessage() + ". Check you are on the camera's Wi-Fi with no other camera app open."); } });
+    final String typed = host.getText().toString().trim(); say("Connecting…");
+    io.post(() -> {
+      java.util.LinkedHashSet<String> hs = new java.util.LinkedHashSet<>(); hs.add(typed); hs.add("192.168.43.1"); hs.add("10.100.1.1");
+      String err = "";
+      for (final String h : hs) {
+        try { cam.close(); cam.open(h, 5678, wifi); connected = true; final String bat = cam.battery(); ui.post(() -> host.setText(h)); say("Connected to " + h + " · battery " + bat); keepAlive(); return; }
+        catch (Exception e) { err = String.valueOf(e.getMessage()); }
+      }
+      connected = false; say("Couldn't reach the camera at " + hs + ". Last error: " + err + ". Check you are on the camera's Wi-Fi.");
+    });
   }
   void keepAlive() { io.postDelayed(() -> { if (!connected) return; try { cam.battery(); keepAlive(); } catch (Exception e) { connected = false; say("Camera disconnected (it sleeps after inactivity)."); } }, 10000); }
   void startLive(boolean tcp) {
