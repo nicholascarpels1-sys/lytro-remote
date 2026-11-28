@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
   }
   void connect() {
     ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-    for (Network n : cm.getAllNetworks()) { NetworkCapabilities c = cm.getNetworkCapabilities(n); if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) wifi = n; }
+    for (Network n : cm.getAllNetworks()) { NetworkCapabilities c = cm.getNetworkCapabilities(n); if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) wifi = n; }
     if (wifi == null) { say("Join the camera's Wi-Fi first."); return; }
     cm.bindProcessToNetwork(wifi);
     final String h = host.getText().toString().trim(); say("Connecting…");

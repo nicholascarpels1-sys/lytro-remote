@@ -6,7 +6,7 @@ class Cam {
   Socket s; DataInputStream in; OutputStream out;
   void open(String host, int port, Network net) throws IOException {
     s = new Socket(); s.setSoTimeout(5000); s.setTcpNoDelay(true);
-    if (net != null) net.bindSocket(s);
+    if (net != null) try { net.bindSocket(s); } catch (IOException e) {}
     s.connect(new InetSocketAddress(host, port), 5000);
     in = new DataInputStream(new BufferedInputStream(s.getInputStream())); out = s.getOutputStream();
   }

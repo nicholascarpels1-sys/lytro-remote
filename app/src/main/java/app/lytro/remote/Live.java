@@ -25,7 +25,7 @@ class Live {
     } catch (Exception e) { sink.status("UDP failed: " + e.getMessage()); } }); }
   void tcp(final String host, final android.net.Network net) { start(() -> {
     try (Socket s = new Socket()) {
-      if (net != null) net.bindSocket(s);
+      if (net != null) try { net.bindSocket(s); } catch (IOException e) {}
       s.connect(new InetSocketAddress(host, 8901), 4000); s.setSoTimeout(5000);
       s.getOutputStream().write("GET / HTTP/1.0\r\n\r\n".getBytes("US-ASCII"));
       InputStream in = s.getInputStream(); sink.status("Connected to 8901…"); byte[] d = new byte[16384]; int n;
