@@ -5,15 +5,19 @@ public class MainActivity extends Activity {
   Handler ui = new Handler(Looper.getMainLooper()); WifiManager.MulticastLock lock;
   Handler io; volatile boolean connected; long lastSend;
   void say(String s) { ui.post(() -> status.setText(s)); }
-  Button btn(String t, View.OnClickListener l) { Button b = new Button(this); b.setText(t); b.setOnClickListener(l); return b; }
+  Button btn(String t, View.OnClickListener l) { Button b = new Button(this); b.setText(t); b.setAllCaps(false); b.setTextColor(0xFFFFFFFF);
+    android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(0xFF1E3A4C); g.setCornerRadius(28); b.setBackground(g);
+    b.setOnClickListener(l); return b; }
   void job(final Op o) { io.post(() -> { try { o.run(); } catch (Exception e) { say("Error: " + e.getMessage()); } }); }
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     HandlerThread ht = new HandlerThread("cam"); ht.start(); io = new Handler(ht.getLooper());
     LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.VERTICAL); r.setPadding(24, 48, 24, 24); r.setBackgroundColor(0xFF111111);
+    TextView title = new TextView(this); title.setText("Lytro Remote"); title.setTextSize(26); title.setTextColor(0xFF4FD1C5); r.addView(title);
     host = new EditText(this); host.setText("10.100.1.1"); host.setTextColor(-1); r.addView(host);
     status = new TextView(this); status.setTextColor(-1); status.setText("Join the camera's Wi-Fi, then Connect."); r.addView(status);
     r.addView(btn("Connect", v -> connect()));
+    r.addView(btn("Photo editor", v -> startActivity(new android.content.Intent(this, EditorActivity.class))));
     img = new ImageView(this); img.setAdjustViewBounds(true); r.addView(img, new LinearLayout.LayoutParams(-1, 520));
     meter = new Meter(this); r.addView(meter, new LinearLayout.LayoutParams(-1, 200));
     LinearLayout row = new LinearLayout(this);
